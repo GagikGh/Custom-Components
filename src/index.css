@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@keyframes fadeInOut {
+    0% {
+        visibility: hidden;
+        transform: translateX(50px);
+    }
+    10% {
+        visibility: visible;
+        transform: translateX(0);
+    }
+    90% {
+        visibility: visible;
+        transform: translateX(0);
+    }
+    100% {
+        visibility: hidden;
+        transform: translateX(50px);
+    }
+}
+
+.animate-fadeInOut {
+    animation: fadeInOut 4s ease forwards;
+}
