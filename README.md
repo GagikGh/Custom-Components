@@ -12,6 +12,6 @@ Each component is stored in its own file under the `src/components` folder, maki
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/yourusername/my-components-project.git
+git clone https://github.com/GagikGh/Custom-Components.git
 cd my-components-project
 

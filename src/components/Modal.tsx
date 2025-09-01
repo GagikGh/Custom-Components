@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import Button from "./Button.tsx";
+import { createPortal } from "react-dom";
+import {type ReactNode, useEffect} from "react";
 
-function Modal({ isOpen, setIsOpen , title = "Modal Title", content = 'This is the modal content'}) {
+function Modal({ isOpen, setIsOpen, children, title } : {isOpen: boolean, setIsOpen: (isOpen: boolean) => void, children: ReactNode, title?: string }) {
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = "hidden";
@@ -15,7 +15,7 @@ function Modal({ isOpen, setIsOpen , title = "Modal Title", content = 'This is t
 
     if (!isOpen) return null;
 
-    return isOpen && (
+    return createPortal(
         <>
             <div
                 className="fixed inset-0 bg-black/50 flex items-center justify-center z-40"
@@ -27,26 +27,11 @@ function Modal({ isOpen, setIsOpen , title = "Modal Title", content = 'This is t
                  w-[500px] max-w-[90%] bg-white rounded-2xl shadow-lg
                  p-6 z-50 transition-all duration-500 flex flex-col gap-4"
             >
+                {title && <h2 className="text-xl font-bold">{title}</h2>}
 
-                <h2 className="text-xl font-bold">{title}</h2>
-                <p>{content}</p>
-                <div className="self-end">
-                    <Button
-                        onClick={() => setIsOpen(false)}
-                        type='text'
-                        label='Cancel'
-                    />
-
-                    <Button
-                        onClick={() => setIsOpen(false)}
-                        type='text'
-                        label='OK'
-                    />
-
-                </div>
-
+                {children}
             </div>
-        </>
+        </>, document.body
     );
 
 }

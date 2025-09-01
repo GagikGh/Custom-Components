@@ -9,8 +9,7 @@ const placementStyles: Record<string, string> = {
     topRight: "bottom-full right-0",
 };
 
-function DropdownMenu({ placement = "bottomLeft", trigger = "hover" }: { placement: string; trigger: string }) {
-    const menuItems = ["First Item", "Second ITem", "Third Item"];
+function DropdownMenu({ menuItems, placement = "bottomLeft", trigger = "hover" }: { menuItems: string[], placement: string; trigger: string }) {
     const menuRef = useRef<HTMLDivElement>(null);
     const [isOpen, setIsOpen] = useState(false);
 
@@ -20,12 +19,15 @@ function DropdownMenu({ placement = "bottomLeft", trigger = "hover" }: { placeme
                 setIsOpen(false);
             }
         }
-        document.addEventListener("mousedown", handleCloseMenu);
 
-        return () => {
-            document.removeEventListener("mousedown", handleCloseMenu);
-        };
+        if (trigger === "click") {
+            document.addEventListener("mousedown", handleCloseMenu);
+            return () => {
+                document.removeEventListener("mousedown", handleCloseMenu);
+            };
+        }
     }, []);
+
 
     return (
         <div

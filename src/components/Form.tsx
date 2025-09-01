@@ -1,76 +1,70 @@
-import { useState } from 'react';
+import React, { useState } from "react";
 
-function Form() {
-    const [errors, setErrors] = useState({
-        name: false,
-        password: false
-    });
+interface FormProps {
+    form: Record<string, string>;
+    setForm: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+    onFinish: () => void;
+}
 
-   const [form, setForm] = useState({
-       name: '',
-       password: '',
-   });
+function Form({ form, setForm, onFinish } : FormProps) {
+    const [errors, setErrors] = useState<Record<string, boolean>>({});
 
     const handleValidate = () => {
-        const checkValidation = Object.values(form).every((value) => value.trim().length > 0);
+        let valid = true;
 
-        if (!checkValidation) {
-            Object.keys(form).map((key) => {
-                if (form[key].length === 0){
-                    setErrors(prev => ({
-                        ...prev,
-                        [key]: true
-                    }));
-                }
-            });
+        Object.keys(form).forEach((key) => {
+            if (form[key].trim().length === 0) {
+                setErrors((prev) => ({ ...prev, [key]: true }));
+                valid = false;
+            }
+        });
+
+        if (valid) {
+            console.log("Form is valid:", form);
         }
-    }
 
-    const handleChange = (name, value) => {
+        return valid;
+    };
+
+    const handleChange = (name: string, value: string) => {
         setForm(prev => ({
             ...prev,
-            [name]: value
+            [name]: value,
         }));
 
-        setErrors(prev => ({
+        setErrors((prev) => ({
             ...prev,
-            [name]: value.trim().length === 0
+            [name]: value.trim().length === 0,
         }));
-
-
-    }
+    };
 
     return (
-        <form className='flex flex-col mx-auto gap-5 items-start w-100 border border-gray-200 shadow-md p-10' >
-            <label className='flex items-center justify-start gap-2'>
-                Username:
-                <input
-                    type="text"
-                    value={form.name}
-                    onChange={e => handleChange('name', e.target.value)}
+        <form className="grid grid-cols-1 gap-4 mx-auto w-100 border border-gray-200 shadow-md p-10">
+            {Object.keys(form).map((key, index) => (
+                <React.Fragment key={index}>
+                    <label className="flex flex-col gap-1 w-full">
+                        {key}:
+                        <input
+                            type={key === "Password" ? "password" : "text"}
+                            value={form[key]}
+                            onChange={(e) => handleChange(key, e.target.value)}
+                            className="border border-gray-200 rounded-lg px-3 py-1 focus:border-blue-500 focus:ring-1 focus:ring-blue-300 outline-none transition-colors"
+                        />
+                    </label>
+                    {errors[key] && <p className="text-red-500">{`${key} is required`}</p>}
+                </React.Fragment>
+            ))}
 
-                    className="border border-gray-200 rounded-lg px-3 py-1 focus:border-blue-500 focus:ring-1 focus:ring-blue-300 outline-none transition-colors"
-                />
-            </label>
-            {errors.name && <p className='text-red-500'>{"Name is required"}</p>}
-            <label className='flex items-center justify-start gap-2'>
-                Password:
-                <input
-                    type={'password'}
-                    value={form.password}
-                    onChange={e => handleChange('password', e.currentTarget.value)}
-                    className="border border-gray-200 rounded-lg px-3 py-1 focus:border-blue-500 focus:ring-1 focus:ring-blue-300 outline-none transition-colors"
-                />
-            </label>
-            {errors.password && <p className='text-red-500'>{"Password is required"}</p>}
-            <label className='flex items-center justify-start gap-2'>
-                <input type={'checkbox'} />
+            <label className="flex items-center justify-start gap-2">
+                <input type={"checkbox"} />
                 Remember me
             </label>
             <button
-                className='bg-blue-500  rounded-md hover:cursor-pointer hover:opacity-80 text-white transition duration-300 px-3 py-2 text-lg'
-                type='button'
-                onClick={handleValidate}
+                className="bg-blue-500 rounded-md hover:cursor-pointer hover:opacity-80 text-white transition duration-300 px-3 py-2 text-lg"
+                type="button"
+                onClick={() => {
+                    if (handleValidate())  onFinish();
+                }}
             >
                 Submit
             </button>
@@ -79,3 +73,4 @@ function Form() {
 }
 
 export default Form;
+

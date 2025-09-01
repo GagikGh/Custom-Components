@@ -1,5 +1,5 @@
 import {useState} from "react";
-import Button from "./components/Button";
+import Button from './components/Button'
 import DropdownMenu from "./components/DropdownMenu";
 import EmptyData from "./components/EmptyData.tsx";
 import Collapse from "./components/Collapse";
@@ -25,10 +25,16 @@ const tabs:  Record<string, string>[] = [
 
 
 function App() {
-    const { notifications, addNotification} : {notifications: Record<string, string>[], addNotification: (a: string, b: string) => void} = useNotification();
+    const menuItems = ["First Item", "Second ITem", "Third Item"];
+    const { notifications, addNotification} : {notifications: {type: string, message: string}[], addNotification: (a: string, b: string) => void} = useNotification();
     const [count, setCount] = useState(0);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const [form, setForm] = useState<Record<string, string>>({
+        Name: '',
+        Password: '',
+    });
 
 
     return (
@@ -38,23 +44,67 @@ function App() {
               addNotification("warning", `Notification title is missing${count}`)
               setCount(count + 1)
           }}/>
-            <Button type='primary' size='large' label='Open Drawer' onClick={()=> setIsDrawerOpen(true)}/>
-            <Button size='large' label='Open Modal' onClick={() => setIsModalOpen(true)} />
+            <Button
+                type='primary'
+                size='large'
+                label='Open Drawer'
+                onClick={()=> setIsDrawerOpen(true)}
+            />
+            <Button
+                size='large'
+                label='Open Modal'
+                onClick={() => setIsModalOpen(true)}
+            />
         </div>
+
         <div className='w-50 h-50 flex flex-wrap justify-center items-center mx-auto'>
-          <DropdownMenu placement="top" trigger='click'/>
+          <DropdownMenu
+              menuItems={menuItems}
+              placement="top"
+              trigger='hover'
+          />
         </div>
+
           <EmptyData label="Empty Data" />
+
           <Collapse collapseList={collapseList} />
+
           <Tabs tabs={tabs} activeTab='2'/>
-          <LoadingSpinner/>
+
+          <LoadingSpinner size='small' indicator='spinner'/>
+
           <Notifications notifications={notifications}/>
 
-          <Drawer isOpen={isDrawerOpen} width='600px' setIsOpen={setIsDrawerOpen}/>
-          <Modal isOpen={isModalOpen} setIsOpen={setIsModalOpen} title='Basic Modal' content='Smth info about this action'/>
-          <Form/>
-      </div>
+          <Drawer isOpen={isDrawerOpen} width='600px' setIsOpen={setIsDrawerOpen}>
+              <div className="p-4">
+                  <h2 className="text-lg font-bold">Hello from Drawer!</h2>
+                  <p>This is some custom content inside the drawer.</p>
+              </div>
+          </Drawer>
 
+          <Modal isOpen={isModalOpen} setIsOpen={setIsModalOpen} title="MODAL">
+              <p>Smth info about modal</p>
+              <div className="self-end">
+                  <Button
+                      onClick={() => setIsModalOpen(false)}
+                      type='text'
+                      label='Cancel'
+                  />
+
+                  <Button
+                      onClick={() => setIsModalOpen(false)}
+                      type='text'
+                      label='OK'
+                  />
+              </div>
+          </Modal>
+
+          <Form
+              form={form}
+              setForm={setForm}
+              onFinish={() => {alert("Submited")}}
+          />
+      </div>
   )
 }
 
